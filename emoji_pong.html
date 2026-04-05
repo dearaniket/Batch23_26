@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch 2023–26 — Emoji Pong</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    #emoji-pong {
+      padding: 10rem 2rem 4rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pong-wrap {
+      width: min(1100px, 96vw);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pong-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 auto 1.6rem;
+      max-width: 700px;
+      line-height: 1.7;
+    }
+
+    .pong-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 0.8rem 1rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .pong-score {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Bodoni Moda', serif;
+      color: var(--gold2);
+      font-size: clamp(1.2rem, 4vw, 2rem);
+      line-height: 1;
+    }
+
+    .pong-status {
+      color: var(--cream2);
+      font-size: 0.8rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .pong-actions {
+      display: flex;
+      gap: 0.55rem;
+      justify-content: flex-end;
+    }
+
+    .pong-btn {
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cream2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 0.55rem 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .pong-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold2);
+      transform: translateY(-1px);
+    }
+
+    .pong-canvas-wrap {
+      position: relative;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+      background: radial-gradient(circle at center, rgba(232, 201, 122, 0.06), rgba(7, 7, 20, 0.82) 56%, rgba(7, 7, 20, 0.98));
+    }
+
+    #pong-canvas {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      max-height: 72vh;
+      cursor: none;
+    }
+
+    .pong-help {
+      margin-top: 0.9rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .hide-emoji-game #emoji-pong {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      #emoji-pong {
+        padding: 8.5rem 1rem 2.5rem;
+      }
+
+      .pong-panel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.7rem;
+      }
+
+      .pong-actions {
+        justify-content: center;
+      }
+
+      .pong-score,
+      .pong-status {
+        justify-content: center;
+        text-align: center;
+      }
+
+      #pong-canvas {
+        aspect-ratio: 9 / 16;
+        max-height: 80vh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-trail"></div>
+
+  <canvas id="stars"></canvas>
+
+  <div class="farewell-float-layer" aria-hidden="true">
+    <span class="farewell-float">GAME NIGHT</span>
+    <span class="farewell-float">BATCH 26</span>
+    <span class="farewell-float">LET'S PLAY</span>
+    <span class="farewell-float">EMOJI PONG</span>
+    <span class="farewell-float">FAREWELL</span>
+    <span class="farewell-float">MEMORIES</span>
+  </div>
+
+  <nav id="nav">
+    <div class="nav-logo">✦ Batch '26</div>
+    <div class="nav-links">
+      <a href="batch26_farewell.html">The Journey</a>
+      <a href="yearbook.html">Yearbook</a>
+      <a href="media_vault.html">Media Vault</a>
+      <a href="the_wall.html">The Wall</a>
+      <a href="emoji_pong.html" class="active" style="color: var(--gold);">Emoji Pong</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-coverflow-toggle">
+      <span>Emoji Pong</span>
+      <label class="switch" for="toggle-emoji-game">
+        <input id="toggle-emoji-game" type="checkbox" checked>
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="nav-badge">Batch 2023–26</div>
+  </nav>
+
+  <section id="emoji-pong">
+    <div class="pong-wrap reveal">
+      <p class="section-eyebrow">Mini Game</p>
+      <h2 class="section-title">Hit The Dynamic Island</h2>
+      <p class="pong-sub">Bounce the emoji and keep hitting the moving island at the top. Each level gets faster and tighter.</p>
+
+      <div class="pong-panel">
+        <div class="pong-score" id="pong-score">SCORE 0 · LVL 1 · LIVES 3</div>
+        <div class="pong-status" id="pong-status">Press Start</div>
+        <div class="pong-actions">
+          <button class="pong-btn" id="pong-start">Start</button>
+          <button class="pong-btn" id="pong-reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="pong-canvas-wrap">
+        <canvas id="pong-canvas" width="1280" height="720"></canvas>
+      </div>
+      <p class="pong-help">Move mouse/touch to control the launcher · Keep the emoji alive · Hit the island to level up</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="footer-title">Until We Meet Again</p>
+    <p class="footer-sub">Thank you for four unforgettable years.</p>
+    <p class="footer-batch">Batch 2023–26 · Built with love for our farewell ✦</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('pong-canvas');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.getElementById('pong-score');
+      const statusEl = document.getElementById('pong-status');
+      const startBtn = document.getElementById('pong-start');
+      const resetBtn = document.getElementById('pong-reset');
+      const gameToggle = document.getElementById('toggle-emoji-game');
+      const CONFIG_KEY = 'batchAdminConfig';
+
+      const emojis = ['😍', '🔥', '✨', '💛', '🎉', '🥳', '🌟', '💫'];
+      const maxLevel = 12;
+
+      let running = false;
+      let gameOver = false;
+      let score = 0;
+      let lives = 3;
+      let level = 1;
+      let mobileMode = false;
+      let arenaMargin = 14;
+      let speedScale = 1;
+
+      const launcher = {
+        w: 170,
+        h: 18,
+        y: canvas.height - 42,
+        x: canvas.width / 2 - 85
+      };
+
+      const island = {
+        x: canvas.width / 2 - 150,
+        y: 34,
+        w: 300,
+        h: 36,
+        vx: 3.2,
+        minW: 126,
+        baseW: 300
+      };
+
+      const ball = {
+        x: canvas.width / 2,
+        y: launcher.y - 18,
+        r: 17,
+        vx: 0,
+        vy: 0,
+        speedBase: 6.2,
+        speedCap: 15,
+        emoji: emojis[0]
+      };
+
+      function configureGameViewport(preserveBall = false) {
+        mobileMode = window.innerWidth <= 860;
+
+        if (mobileMode) {
+          canvas.width = 1080;
+          canvas.height = 1920;
+        } else {
+          canvas.width = 1280;
+          canvas.height = 720;
+        }
+
+        speedScale = canvas.height / 720;
+        arenaMargin = mobileMode ? 22 : 14;
+
+        launcher.w = Math.round(canvas.width * (mobileMode ? 0.26 : 0.133));
+        launcher.h = Math.round(canvas.height * (mobileMode ? 0.015 : 0.025));
+        launcher.y = Math.round(canvas.height * 0.94) - launcher.h;
+        launcher.x = clamp(launcher.x || (canvas.width / 2 - launcher.w / 2), arenaMargin, canvas.width - launcher.w - arenaMargin);
+
+        island.h = Math.round(canvas.height * (mobileMode ? 0.028 : 0.05));
+        island.y = Math.round(canvas.height * (mobileMode ? 0.07 : 0.047));
+        island.baseW = Math.round(canvas.width * (mobileMode ? 0.42 : 0.234));
+        island.minW = Math.round(canvas.width * (mobileMode ? 0.22 : 0.1));
+
+        ball.r = Math.round(canvas.height * (mobileMode ? 0.012 : 0.024));
+        ball.speedBase = 6.2 * speedScale;
+
+        applyLevelConfig();
+
+        if (preserveBall && running) {
+          ball.x = clamp(ball.x, arenaMargin + ball.r, canvas.width - arenaMargin - ball.r);
+          ball.y = clamp(ball.y, arenaMargin + ball.r, canvas.height - arenaMargin - ball.r);
+        } else {
+          resetBallToLauncher();
+        }
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function randomEmoji() {
+        ball.emoji = emojis[Math.floor(Math.random() * emojis.length)];
+      }
+
+      function updateHud() {
+        scoreEl.textContent = `SCORE ${score} · LVL ${level} · LIVES ${lives}`;
+      }
+
+      function applyLevelConfig() {
+        level = Math.min(maxLevel, 1 + Math.floor(score / 4));
+        const shrinkStep = Math.round(island.baseW * (mobileMode ? 0.035 : 0.045));
+        island.vx = (2.8 + level * 0.58) * speedScale;
+        island.w = Math.max(island.minW, island.baseW - (level - 1) * shrinkStep);
+        ball.speedCap = (14 + level * 1.2) * speedScale;
+        island.x = clamp(island.x, arenaMargin + 8, canvas.width - island.w - (arenaMargin + 8));
+      }
+
+      function launchBall() {
+        const speed = ball.speedBase + level * 0.45 * speedScale;
+        const angle = (-Math.PI / 2) + ((Math.random() * 0.52) - 0.26);
+        ball.vx = Math.cos(angle) * speed;
+        ball.vy = Math.sin(angle) * speed;
+      }
+
+      function resetBallToLauncher() {
+        ball.x = launcher.x + launcher.w / 2;
+        ball.y = launcher.y - ball.r - 2;
+        ball.vx = 0;
+        ball.vy = 0;
+        randomEmoji();
+      }
+
+      function getAdminConfig() {
+        try {
+          const raw = localStorage.getItem(CONFIG_KEY);
+          const cfg = raw ? JSON.parse(raw) : {};
+          return {
+            showEmojiGame: cfg.showEmojiGame !== false
+          };
+        } catch {
+          return { showEmojiGame: true };
+        }
+      }
+
+      function updateAdminConfig(patch) {
+        try {
+          const raw = localStorage.getItem(CONFIG_KEY);
+          const prev = raw ? JSON.parse(raw) : {};
+          localStorage.setItem(CONFIG_KEY, JSON.stringify({ ...prev, ...patch }));
+        } catch {
+          // Ignore storage errors to avoid blocking gameplay.
+        }
+      }
+
+      function resetGame() {
+        running = false;
+        gameOver = false;
+        score = 0;
+        lives = 3;
+        level = 1;
+        configureGameViewport(false);
+        launcher.x = canvas.width / 2 - launcher.w / 2;
+        island.x = canvas.width / 2 - island.w / 2;
+        applyLevelConfig();
+        resetBallToLauncher();
+        updateHud();
+        statusEl.textContent = 'Press Start';
+      }
+
+      function applyGameVisibility(isVisible) {
+        document.body.classList.toggle('hide-emoji-game', !isVisible);
+        updateAdminConfig({ showEmojiGame: isVisible });
+        if (!isVisible) {
+          running = false;
+          statusEl.textContent = 'Game Hidden';
+          return;
+        }
+        if (!gameOver && ball.vx === 0 && ball.vy === 0) {
+          statusEl.textContent = 'Press Start';
+        }
+      }
+
+      function startGame() {
+        if (gameOver) resetGame();
+        running = true;
+        if (ball.vx === 0 && ball.vy === 0) launchBall();
+        statusEl.textContent = `Playing · Level ${level}`;
+      }
+
+      function loseLife() {
+        lives -= 1;
+        updateHud();
+        if (lives <= 0) {
+          running = false;
+          gameOver = true;
+          statusEl.textContent = 'Game Over - Press Start';
+          return;
+        }
+        statusEl.textContent = `Life Lost · ${lives} Left`;
+        resetBallToLauncher();
+      }
+
+      function updateIsland() {
+        island.x += island.vx;
+        const edge = arenaMargin + 8;
+        if (island.x <= edge || island.x + island.w >= canvas.width - edge) {
+          island.vx *= -1;
+          island.x = clamp(island.x, edge, canvas.width - island.w - edge);
+        }
+      }
+
+      function updateGame() {
+        if (!running) return;
+
+        updateIsland();
+
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (ball.x - ball.r <= arenaMargin || ball.x + ball.r >= canvas.width - arenaMargin) {
+          ball.vx *= -1;
+          ball.x = clamp(ball.x, arenaMargin + ball.r, canvas.width - arenaMargin - ball.r);
+        }
+        if (ball.y - ball.r <= arenaMargin) {
+          ball.vy *= -1;
+          ball.y = arenaMargin + ball.r;
+        }
+
+        const onLauncher = ball.y + ball.r >= launcher.y &&
+          ball.y - ball.r <= launcher.y + launcher.h &&
+          ball.x >= launcher.x && ball.x <= launcher.x + launcher.w;
+        if (onLauncher && ball.vy > 0) {
+          const rel = (ball.x - (launcher.x + launcher.w / 2)) / (launcher.w / 2);
+          ball.vx = rel * (5.4 + level * 0.38) * speedScale;
+          ball.vy = -(6.3 + level * 0.42) * speedScale;
+          ball.vx = clamp(ball.vx, -ball.speedCap, ball.speedCap);
+          randomEmoji();
+        }
+
+        const onIsland = ball.y - ball.r <= island.y + island.h &&
+          ball.y + ball.r >= island.y &&
+          ball.x >= island.x && ball.x <= island.x + island.w;
+        if (onIsland && ball.vy < 0) {
+          ball.y = island.y + island.h + ball.r;
+          ball.vy = Math.abs(ball.vy) + 0.22;
+          score += 1;
+          applyLevelConfig();
+          updateHud();
+          statusEl.textContent = `Playing · Level ${level}`;
+          randomEmoji();
+        }
+
+        if (ball.y - ball.r > canvas.height + 40) {
+          loseLife();
+          if (lives > 0) {
+            running = false;
+          }
+        }
+      }
+
+      function drawCourt() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, 'rgba(13,13,43,0.55)');
+        grad.addColorStop(1, 'rgba(7,7,20,0.92)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = 'rgba(201,168,76,0.22)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(arenaMargin, arenaMargin, canvas.width - arenaMargin * 2, canvas.height - arenaMargin * 2);
+
+        ctx.setLineDash([8, 10]);
+        ctx.strokeStyle = 'rgba(201,168,76,0.18)';
+        ctx.beginPath();
+        ctx.moveTo(arenaMargin, launcher.y - (mobileMode ? 34 : 24));
+        ctx.lineTo(canvas.width - arenaMargin, launcher.y - (mobileMode ? 34 : 24));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function drawIsland() {
+        const radius = island.h / 2;
+        ctx.fillStyle = 'rgba(12, 12, 22, 0.95)';
+        ctx.strokeStyle = 'rgba(232, 201, 122, 0.46)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(island.x + radius, island.y);
+        ctx.lineTo(island.x + island.w - radius, island.y);
+        ctx.quadraticCurveTo(island.x + island.w, island.y, island.x + island.w, island.y + radius);
+        ctx.lineTo(island.x + island.w, island.y + island.h - radius);
+        ctx.quadraticCurveTo(island.x + island.w, island.y + island.h, island.x + island.w - radius, island.y + island.h);
+        ctx.lineTo(island.x + radius, island.y + island.h);
+        ctx.quadraticCurveTo(island.x, island.y + island.h, island.x, island.y + island.h - radius);
+        ctx.lineTo(island.x, island.y + radius);
+        ctx.quadraticCurveTo(island.x, island.y, island.x + radius, island.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function drawLauncher() {
+        ctx.fillStyle = 'rgba(232,201,122,0.9)';
+        ctx.fillRect(launcher.x, launcher.y, launcher.w, launcher.h);
+      }
+
+      function drawBall() {
+        ctx.font = `${ball.r * 2}px \"Segoe UI Emoji\", \"Apple Color Emoji\", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ball.emoji, ball.x, ball.y + 1);
+      }
+
+      function drawReadyHint() {
+        if (running || gameOver) return;
+        ctx.fillStyle = 'rgba(245, 240, 232, 0.75)';
+        ctx.font = `600 ${mobileMode ? 26 : 18}px DM Sans, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Press Start to launch', canvas.width / 2, canvas.height / 2);
+      }
+
+      function drawGame() {
+        drawCourt();
+        drawIsland();
+        drawLauncher();
+        drawBall();
+        drawReadyHint();
+      }
+
+      function tick() {
+        updateGame();
+        drawGame();
+        requestAnimationFrame(tick);
+      }
+
+      function handlePointer(clientX) {
+        const r = canvas.getBoundingClientRect();
+        const x = ((clientX - r.left) / r.width) * canvas.width;
+        launcher.x = clamp(x - launcher.w / 2, arenaMargin, canvas.width - launcher.w - arenaMargin);
+        if (!running && !gameOver) {
+          ball.x = launcher.x + launcher.w / 2;
+          ball.y = launcher.y - ball.r - 2;
+        }
+      }
+
+      canvas.addEventListener('mousemove', (e) => handlePointer(e.clientX));
+      canvas.addEventListener('touchmove', (e) => {
+        if (!e.touches.length) return;
+        handlePointer(e.touches[0].clientX);
+      }, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        const keyStep = 34 * speedScale;
+        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+          launcher.x = clamp(launcher.x - keyStep, arenaMargin, canvas.width - launcher.w - arenaMargin);
+        }
+        if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+          launcher.x = clamp(launcher.x + keyStep, arenaMargin, canvas.width - launcher.w - arenaMargin);
+        }
+        if ((e.key === ' ' || e.key === 'Enter') && !running && !gameOver) {
+          startGame();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        configureGameViewport(true);
+      });
+
+      startBtn.addEventListener('click', startGame);
+      resetBtn.addEventListener('click', resetGame);
+
+      if (gameToggle) {
+        const cfg = getAdminConfig();
+        gameToggle.checked = cfg.showEmojiGame;
+        gameToggle.addEventListener('change', () => {
+          applyGameVisibility(gameToggle.checked);
+        });
+        applyGameVisibility(gameToggle.checked);
+      }
+
+      configureGameViewport(false);
+      resetGame();
+      tick();
+    })();
+  </script>
+</body>
+
+</html>

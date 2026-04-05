@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch 2023–26 — Yearbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Prevent nav overlap since it's the top section */
+    #yearbook { padding-top: 10rem; min-height: 100vh; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-trail"></div>
+
+  <!-- Starfield Canvas -->
+  <canvas id="stars"></canvas>
+
+  <div class="farewell-float-layer" aria-hidden="true">
+    <span class="farewell-float">MEMORIES</span>
+    <span class="farewell-float">BATCH 26</span>
+    <span class="farewell-float">GOODBYE</span>
+    <span class="farewell-float">THANK YOU</span>
+    <span class="farewell-float">ALWAYS</span>
+    <span class="farewell-float">FAREWELL</span>
+    <span class="farewell-float">FRIENDS</span>
+    <span class="farewell-float">2023-26</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <div class="nav-logo">✦ Batch '26</div>
+    <div class="nav-links">
+      <a href="batch26_farewell.html">The Journey</a>
+      <a href="yearbook.html" class="active" style="color: var(--gold);">Yearbook</a>
+      <a href="media_vault.html">Media Vault</a>
+      <a href="the_wall.html">The Wall</a>
+      <a href="emoji_pong.html">Emoji Pong</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-badge">Batch 2023–26</div>
+  </nav>
+
+  <!-- ══════ YEARBOOK ══════ -->
+  <section id="yearbook">
+    <p class="section-eyebrow reveal">Faces & Memories</p>
+    <h2 class="section-title reveal reveal-delay-1">The Class of '26</h2>
+    <p class="section-sub reveal reveal-delay-2">Faces that defined our journey. Click a card to sign their yearbook.
+    </p>
+
+    <div class="search-bar reveal">
+      <input type="text" id="yb-search" placeholder="🔍  Find a classmate..." oninput="filterYearbook()">
+    </div>
+
+    <div class="toggle-container reveal" style="display:flex; justify-content:center; align-items:center; gap: 1rem; margin-bottom: 3rem;">
+      <span style="font-size:0.8rem; color:var(--cream2); letter-spacing:0.1em; text-transform:uppercase;">Reveal Nicknames</span>
+      <label class="switch">
+        <input type="checkbox" id="nickname-toggle" onchange="toggleNicknames()">
+        <span class="slider round"></span>
+      </label>
+    </div>
+
+    <div class="yearbook-grid" id="yb-grid"></div>
+  </section>
+
+  <!-- ══════ FOOTER ══════ -->
+  <footer>
+    <p class="footer-title">Until We Meet Again</p>
+    <p class="footer-sub">Thank you for four unforgettable years.</p>
+    <p class="footer-batch">Batch 2023–26 · Built with love for our farewell ✦</p>
+  </footer>
+
+  <!-- ══════ YEARBOOK MODAL ══════ -->
+  <div class="modal-overlay" id="yb-modal" onclick="if(event.target===this)closeYBModal()">
+    <div class="modal">
+      <h3 class="modal-title" id="modal-name">Student Name</h3>
+      <p class="modal-branch" id="modal-branch">CSE · 0107CS221184</p>
+      <div style="margin-bottom:1rem;">
+        <p
+          style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;">
+          Messages from the batch</p>
+        <div class="modal-message" id="modal-messages">Be the first to leave a message!</div>
+      </div>
+      <p
+        style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;">
+        Sign their yearbook</p>
+      <textarea id="modal-input" placeholder="Write something memorable..."></textarea>
+      <div class="modal-btns">
+        <button class="modal-btn-primary" onclick="signYearbook()">Sign Yearbook ✦</button>
+        <button class="modal-btn-close" onclick="closeYBModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

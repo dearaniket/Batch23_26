@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch 2023–26 — Media Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Prevent nav overlap since it's the top section */
+    #archive { padding-top: 10rem; min-height: 100vh; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-trail"></div>
+
+  <!-- Starfield Canvas -->
+  <canvas id="stars"></canvas>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <div class="nav-logo">✦ Batch '26</div>
+    <div class="nav-links">
+      <a href="batch26_farewell.html">The Journey</a>
+      <a href="yearbook.html">Yearbook</a>
+      <a href="media_vault.html" class="active" style="color: var(--gold);">Media Vault</a>
+      <a href="the_wall.html">The Wall</a>
+      <a href="emoji_pong.html">Emoji Pong</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-badge">Batch 2023–26</div>
+  </nav>
+
+  <!-- ══════ ARCHIVE ══════ -->
+  <section id="archive">
+    <p class="section-eyebrow reveal">The Archive</p>
+    <h2 class="section-title reveal reveal-delay-1">Media Vault</h2>
+    <p class="section-sub reveal reveal-delay-2">A cinematic collection of fleeting moments, frozen in time. From the
+      first lecture to the final goodbye.</p>
+
+    <div class="filter-bar reveal" style="margin-bottom:2.5rem;">
+      <button class="filter-btn active">All Memories</button>
+      <button class="filter-btn">1st yr</button>
+      <button class="filter-btn">2nd yr</button>
+      <button class="filter-btn">3rd yr</button>
+      <button class="filter-btn">4th yr</button>
+      <button class="filter-btn">Fiesta '25</button>
+    </div>
+
+    <div class="archive-grid" id="archive-grid"></div>
+  </section>
+
+  <!-- ══════ FOOTER ══════ -->
+  <footer>
+    <p class="footer-title">Until We Meet Again</p>
+    <p class="footer-sub">Thank you for four unforgettable years.</p>
+    <p class="footer-batch">Batch 2023–26 · Built with love for our farewell ✦</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

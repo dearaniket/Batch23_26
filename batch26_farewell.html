@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch 2023-26 — A Journey We'll Always Carry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-trail"></div>
+
+  <!-- Starfield Canvas -->
+  <canvas id="stars"></canvas>
+
+  <div class="farewell-float-layer" aria-hidden="true">
+    <span class="farewell-float">MEMORIES</span>
+    <span class="farewell-float">BATCH 26</span>
+    <span class="farewell-float">GOODBYE</span>
+    <span class="farewell-float">THANK YOU</span>
+    <span class="farewell-float">ALWAYS</span>
+    <span class="farewell-float">FAREWELL</span>
+    <span class="farewell-float">FRIENDS</span>
+    <span class="farewell-float">2023-26</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <div class="nav-logo">✦ Batch '26</div>
+    <div class="nav-links">
+      <a href="batch26_farewell.html" class="active" style="color: var(--gold);">The Journey</a>
+      <a href="yearbook.html">Yearbook</a>
+      <a href="media_vault.html">Media Vault</a>
+      <a href="the_wall.html">The Wall</a>
+      <a href="emoji_pong.html">Emoji Pong</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-coverflow-toggle">
+      <span>Cover Flow</span>
+      <label class="switch" for="toggle-coverflow">
+        <input id="toggle-coverflow" type="checkbox" checked>
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="nav-badge">Batch 2023–26</div>
+  </nav>
+
+  <!-- ══════ HERO ══════ -->
+  <section id="hero">
+    <p class="hero-eyebrow">A Journey We'll Always Carry</p><br>
+    <h1 class="hero-title">Batch <em>2023</em>—26</h1>
+    <p class="hero-sub">Four years of laughter, late nights, and lessons learned. Join us as we look back on the moments
+      that defined us.</p>
+    <div class="hero-cta" onclick="startJourney()">
+      Click to start the journey
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ══════ VIDEO HIGHLIGHT ══════ -->
+  <section id="video-highlight">
+    <div class="coverflow-wrap reveal">
+      <p class="video-kicker">Memories Reel</p>
+      <h2 class="video-title">Cover Flow</h2>
+      <div class="coverflow" id="coverflow">
+        <button class="cf-nav prev" type="button" aria-label="Previous" onclick="coverFlowPrev()">&#10094;</button>
+
+        <div class="cf-track" id="cf-track">
+          <article class="cf-item" data-media-slot="cf1" data-type="image" data-title="Orientation Day">
+            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1100&q=80" alt="Orientation day group photo">
+          </article>
+
+          <article class="cf-item" data-media-slot="cf2" data-type="video" data-title="Campus Walkthrough">
+            <video muted loop playsinline preload="metadata">
+              <source src="https://videos.pexels.com/video-files/3773486/3773486-hd_1920_1080_25fps.mp4" type="video/mp4">
+            </video>
+          </article>
+
+          <article class="cf-item" data-media-slot="cf3" data-type="image" data-title="Class Festival">
+            <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1100&q=80" alt="Class festival memory">
+          </article>
+
+          <article class="cf-item" data-media-slot="cf4" data-type="video" data-title="Farewell Stage">
+            <video muted loop playsinline preload="metadata">
+              <source src="https://videos.pexels.com/video-files/7973155/7973155-hd_1920_1080_25fps.mp4" type="video/mp4">
+            </video>
+          </article>
+
+          <article class="cf-item" data-media-slot="cf5" data-type="image" data-title="Final Group Shot">
+            <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1100&q=80" alt="Final group shot">
+          </article>
+        </div>
+
+        <button class="cf-nav next" type="button" aria-label="Next" onclick="coverFlowNext()">&#10095;</button>
+      </div>
+
+      <p class="cf-caption" id="cf-caption">Orientation Day</p>
+    </div>
+  </section>
+
+  <!-- ══════ THE JOURNEY ══════ -->
+  <section id="journey">
+    <p class="section-eyebrow reveal">Chapter by Chapter</p>
+    <h2 class="section-title reveal reveal-delay-1">The Journey</h2>
+    <p class="section-sub reveal reveal-delay-2">From nervous freshers to confident graduates — every year wrote its own
+      story.</p>
+
+    <div class="timeline">
+
+      <div class="timeline-item reveal">
+        <div class="tl-side">
+          <div class="tl-year">01</div>
+        </div>
+        <div class="tl-dot"></div>
+        <div class="tl-side">
+          <div class="tl-card">
+            <p class="tl-label">Year One · 2023</p>
+            <h3 class="tl-heading">The Beginning</h3>
+            <p class="tl-text">Fresh faces, unfamiliar corridors, new friendships forming over shared confusion and
+              chai. The first lecture, the first lab, the first all-nighter — everything felt like a first.</p>
+            <div class="tl-img-placeholder" style="margin-top:1rem;">✦ 1st Year Memories</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-side">
+          <div class="tl-year">02</div>
+        </div>
+        <div class="tl-dot"></div>
+        <div class="tl-side">
+          <div class="tl-card">
+            <p class="tl-label">Year Two · 2023</p>
+            <h3 class="tl-heading">Finding Our Feet</h3>
+            <p class="tl-text">We stopped getting lost on campus. Groups solidified. Fests, hackathons, late-night
+              project submissions — we learned what we were made of.</p>
+            <div class="tl-img-placeholder" style="margin-top:1rem;">✦ 2nd Year Memories</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-side">
+          <div class="tl-year">03</div>
+        </div>
+        <div class="tl-dot"></div>
+        <div class="tl-side">
+          <div class="tl-card">
+            <p class="tl-label">Year Three · 2024</p>
+            <h3 class="tl-heading">Growing Up</h3>
+            <p class="tl-text">Internships, research, specializations. We started figuring out who we wanted to become.
+              Fiesta '24 hit different — we finally ran things.</p>
+            <div class="tl-img-placeholder" style="margin-top:1rem;">✦ 3rd Year Memories</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="tl-side">
+          <div class="tl-year">04</div>
+        </div>
+        <div class="tl-dot"></div>
+        <div class="tl-side">
+          <div class="tl-card">
+            <p class="tl-label">Year Four · 2025–26</p>
+            <h3 class="tl-heading">The Final Chapter</h3>
+            <p class="tl-text">Placements, final year projects, Fiesta '25. The countdown we never wanted to start.
+              Goodbye dinners, yearbook photos, and promises to stay in touch forever.</p>
+            <div class="tl-img-placeholder" style="margin-top:1rem;">✦ 4th Year Memories</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════ FOOTER ══════ -->
+  <footer>
+    <p class="footer-title">Until We Meet Again</p>
+    <p class="footer-sub">Thank you for four unforgettable years.</p>
+    <p class="footer-batch">Batch 2023–26 · Built with love for our farewell ✦</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

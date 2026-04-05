@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch 2023–26 — The Wall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Prevent nav overlap since it's the top section */
+    #wall { padding-top: 10rem; min-height: 100vh; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-trail"></div>
+
+  <!-- Starfield Canvas -->
+  <canvas id="stars"></canvas>
+
+  <div class="farewell-float-layer" aria-hidden="true">
+    <span class="farewell-float">MEMORIES</span>
+    <span class="farewell-float">BATCH 26</span>
+    <span class="farewell-float">GOODBYE</span>
+    <span class="farewell-float">THANK YOU</span>
+    <span class="farewell-float">ALWAYS</span>
+    <span class="farewell-float">FAREWELL</span>
+    <span class="farewell-float">FRIENDS</span>
+    <span class="farewell-float">2023-26</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <div class="nav-logo">✦ Batch '26</div>
+    <div class="nav-links">
+      <a href="batch26_farewell.html">The Journey</a>
+      <a href="yearbook.html">Yearbook</a>
+      <a href="media_vault.html">Media Vault</a>
+      <a href="the_wall.html" class="active" style="color: var(--gold);">The Wall</a>
+      <a href="emoji_pong.html">Emoji Pong</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-badge">Batch 2023–26</div>
+  </nav>
+
+  <!-- ══════ MESSAGE WALL ══════ -->
+  <section id="wall">
+    <div style="text-align:center; max-width:600px; margin:0 auto 0;">
+      <p class="section-eyebrow reveal">💛 Final Goodbyes</p>
+      <h2 class="section-title reveal reveal-delay-1">Message Wall of Reflection</h2>
+      <p class="section-sub reveal reveal-delay-2">A space to leave your final words, memories, and wishes. These notes
+        will remain here as a testament to our journey.</p>
+    </div>
+
+    <div class="wall-grid" id="wall-grid"></div>
+
+    <button class="add-message-btn reveal" onclick="openMsgModal()">+ Leave a Message</button>
+  </section>
+
+  <!-- ══════ FOOTER ══════ -->
+  <footer>
+    <p class="footer-title">Until We Meet Again</p>
+    <p class="footer-sub">Thank you for four unforgettable years.</p>
+    <p class="footer-batch">Batch 2023–26 · Built with love for our farewell ✦</p>
+  </footer>
+
+  <!-- ══════ MESSAGE MODAL ══════ -->
+  <div class="modal-overlay" id="msg-modal" onclick="if(event.target===this)closeMsgModal()">
+    <div class="modal">
+      <h3 class="modal-title">Leave a Message</h3>
+      <p class="modal-branch">Your words will live on this wall forever</p>
+      <textarea id="msg-input" placeholder="Write your final message to the batch..."
+        style="margin-bottom:0.8rem;"></textarea>
+      <input type="text" id="msg-author" placeholder="Your name (or Anonymous)"
+        style="width:100%;padding:0.75rem 1rem;border-radius:8px;border:1px solid var(--card-border);background:var(--card-bg);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;margin-bottom:1rem;">
+      <div class="modal-btns">
+        <button class="modal-btn-primary" onclick="postMessage()">Post to Wall ✦</button>
+        <button class="modal-btn-close" onclick="closeMsgModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
