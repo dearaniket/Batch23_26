@@ -42,11 +42,8 @@
     <div class="nav-logo">✦ Batch '26</div>
     <div class="nav-links">
       <a href="batch26_farewell.html">The Journey</a>
-      <a href="yearbook.html">Yearbook</a>
       <a href="media_vault.html">Media Vault</a>
       <a href="the_wall.html" class="active" style="color: var(--gold);">The Wall</a>
-      <a href="emoji_pong.html">Emoji Pong</a>
-      <a href="admin.html">Admin</a>
     </div>
     <div class="nav-badge">Batch 2023–26</div>
   </nav>
@@ -56,6 +53,7 @@
     <div style="text-align:center; max-width:600px; margin:0 auto 0;">
       <p class="section-eyebrow reveal">💛 Final Goodbyes</p>
       <h2 class="section-title reveal reveal-delay-1">Message Wall of Reflection</h2>
+      <img src="media/images/logo.png" alt="Batch 26 logo" class="section-logo reveal reveal-delay-2">
       <p class="section-sub reveal reveal-delay-2">A space to leave your final words, memories, and wishes. These notes
         will remain here as a testament to our journey.</p>
     </div>
@@ -68,7 +66,8 @@
   <!-- ══════ FOOTER ══════ -->
   <footer>
     <p class="footer-title">Until We Meet Again</p>
-    <p class="footer-sub">Thank you for four unforgettable years.</p>
+    <p class="footer-sub">From our group Happy Birthday: Dear batchmates, this farewell is not the end. We will walk different roads, but our memories, friendship, and respect will always stay together in our hearts.</p>
+    <p class="footer-credit">Website made with love by DearFrontMan (DearAniket) and Rudra (Rudra Goshwami).</p>
     <p class="footer-batch">Batch 2023–26 · Built with love for our farewell ✦</p>
   </footer>
 
@@ -88,7 +87,19 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    window.BATCH_FIREBASE_CONFIG = {
+      projectId: 'my-auth-gmexl6',
+      appId: '1:303426036508:web:b78530b3c165362a9590d9',
+      storageBucket: 'my-auth-gmexl6.appspot.com',
+      apiKey: 'AIzaSyB-t6hm-Jy8et2JhZYoZY0ZVClB7XV4YmQ',
+      authDomain: 'my-auth-gmexl6.firebaseapp.com',
+      messagingSenderId: '303426036508'
+    };
+  </script>
+  <script src="script.js?v=20260409-sync2"></script>
 </body>
 
 </html>

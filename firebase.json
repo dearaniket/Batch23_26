@@ -1,0 +1,76 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "*.md",
+      ".git",
+      ".gitignore",
+      "node_modules",
+      "generate_vault_manifest.js",
+      "BACKUP"
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "/batch26_farewell.html",
+        "type": 301
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.{html,js,css}",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
+          },
+          {
+            "key": "X-XSS-Protection",
+            "value": "1; mode=block"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          }
+        ]
+      },
+      {
+        "source": "media/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
+      },
+      {
+        "source": "/admin/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "!/**/*.{html,js,css,png,jpg,jpeg,gif,svg,mp4,mov,webm,json,ttf,woff,woff2}",
+        "destination": "/batch26_farewell.html"
+      }
+    ]
+  }
+}

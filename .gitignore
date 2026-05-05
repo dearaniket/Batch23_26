@@ -1,0 +1,10 @@
+node_modules/
+.firebase/
+.firebaserc
+*.log
+.DS_Store
+BACKUP/
+.git/
+*.md
+generate_vault_manifest.js
+media/

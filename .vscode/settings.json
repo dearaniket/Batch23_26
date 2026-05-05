@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^powershell -ExecutionPolicy Bypass -NoProfile -Command \"cd 'd:\\\\Visual studio\\\\BATCH'; firebase deploy --only hosting --project my-auth-gmexl6\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

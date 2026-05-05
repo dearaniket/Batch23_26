@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch 2023-26 - Admin Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    #admin-login {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 7rem 1rem 2rem;
+    }
+
+    .admin-login-card {
+      width: min(440px, 94vw);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(8px);
+      padding: 1.3rem;
+    }
+
+    .admin-login-title {
+      font-family: 'Bodoni Moda', serif;
+      color: var(--white);
+      font-size: 1.5rem;
+      margin-bottom: 0.35rem;
+      text-align: center;
+    }
+
+    .admin-login-sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .admin-login-input {
+      width: 100%;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--cream);
+      padding: 0.75rem 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+      margin-bottom: 0.9rem;
+    }
+
+    .admin-login-input:focus {
+      border-color: var(--gold);
+    }
+
+    .admin-login-btn {
+      width: 100%;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--gold2);
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      padding: 0.7rem 1rem;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .admin-login-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .admin-login-status {
+      margin-top: 0.8rem;
+      min-height: 1.2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #ff8d8d;
+    }
+
+    .admin-back-link {
+      margin-top: 0.85rem;
+      text-align: center;
+    }
+
+    .admin-back-link a {
+      color: var(--cream2);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+      #admin-login {
+        padding: 6rem 0.9rem 1.5rem;
+      }
+
+      .admin-login-card {
+        width: 100%;
+        padding: 1rem;
+      }
+
+      .nav-links {
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .nav-badge {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .admin-login-title {
+        font-size: 1.3rem;
+      }
+
+      .admin-login-sub {
+        font-size: 0.8rem;
+      }
+
+      .admin-login-input {
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cursor"></div>
+  <div id="cursor-trail"></div>
+  <canvas id="stars"></canvas>
+
+  <nav id="nav">
+    <div class="nav-logo">✦ Batch '26</div>
+    <div class="nav-links">
+      <a href="../batch26_farewell.html">The Journey</a>
+      <a href="../media_vault.html">Media Vault</a>
+      <a href="../the_wall.html">The Wall</a>
+    </div>
+    <div class="nav-badge">Batch 2023-26</div>
+  </nav>
+
+  <section id="admin-login">
+    <div class="admin-login-card reveal">
+      <h1 class="admin-login-title">Admin Access</h1>
+      <p class="admin-login-sub">Enter passkey to open the admin panel.</p>
+      <input id="admin-pass" class="admin-login-input" type="password" placeholder="Admin passkey">
+      <button id="admin-login-btn" class="admin-login-btn" type="button">Enter Admin Panel</button>
+      <p id="admin-login-status" class="admin-login-status"></p>
+      <p class="admin-back-link"><a href="../batch26_farewell.html">Back To Site</a></p>
+    </div>
+  </section>
+
+  <script src="../script.js"></script>
+  <script>
+    (function () {
+      const AUTH_KEY = 'batchAdminAuth';
+      const SESSION_HOURS = 8;
+      const ADMIN_PASSKEY = 'batch26-admin';
+
+      const passInput = document.getElementById('admin-pass');
+      const statusEl = document.getElementById('admin-login-status');
+      const loginBtn = document.getElementById('admin-login-btn');
+
+      function isSessionValid() {
+        try {
+          const payload = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+          if (!payload || !payload.time) return false;
+          const age = Date.now() - Number(payload.time);
+          return age >= 0 && age < SESSION_HOURS * 60 * 60 * 1000;
+        } catch {
+          return false;
+        }
+      }
+
+      if (isSessionValid()) {
+        location.replace('./panel.html');
+      }
+
+      function signIn() {
+        const value = passInput.value.trim();
+        if (!value) {
+          statusEl.textContent = 'Enter passkey first.';
+          return;
+        }
+
+        if (value !== ADMIN_PASSKEY) {
+          statusEl.textContent = 'Wrong passkey.';
+          return;
+        }
+
+        sessionStorage.setItem(AUTH_KEY, JSON.stringify({ ok: true, time: Date.now() }));
+        location.replace('./panel.html');
+      }
+
+      loginBtn.addEventListener('click', signIn);
+      passInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') signIn();
+      });
+    })();
+  </script>
+</body>
+
+</html>

@@ -36,8 +36,6 @@ function getAdminConfig() {
   const cfg = readStoredJson(ADMIN_CONFIG_KEY, {});
   return {
     showCoverFlow: cfg.showCoverFlow !== false,
-    showEmojiGame: cfg.showEmojiGame !== false,
-    showNicknames: cfg.showNicknames === true,
     showFloating: cfg.showFloating !== false
   };
 }
@@ -102,11 +100,15 @@ function initFarewellFloats() {
     el.style.opacity = `${randomBetween(0.35, 0.68)}`;
   });
 
+  // Cache float centers to prevent layout thrashing
+  const floatsData = floats.map(el => {
+    const r = el.getBoundingClientRect();
+    return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+  });
+
   function applyCursorCollision() {
-    for (const el of floats) {
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
+    for (const data of floatsData) {
+      const { el, cx, cy } = data;
       const dx = cx - tx;
       const dy = cy - ty;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -120,10 +122,10 @@ function initFarewellFloats() {
         const ox = clamp(nx * push, -26, 26);
         const oy = clamp(ny * push, -26, 26);
         el.style.transform = `translate(${ox}px, ${oy}px) scale(${1 + force * 0.1})`;
-        el.classList.add('near-cursor');
+        if (!el.classList.contains('near-cursor')) el.classList.add('near-cursor');
       } else {
-        el.style.transform = 'translate(0px, 0px) scale(1)';
-        el.classList.remove('near-cursor');
+        el.style.transform = '';
+        if (el.classList.contains('near-cursor')) el.classList.remove('near-cursor');
       }
     }
 
@@ -203,227 +205,181 @@ function initCoverFlowToggle() {
   applyCoverFlowVisibility(toggle.checked);
 }
 
-// ══ YEARBOOK DATA ══
-const students = [
-  { name: 'Batchmate 1', nickname: 'Nickname 1', enrollment: '20230710011B001', initials: 'B1', img: 'https://i.pravatar.cc/150?img=2', msgs: [] },
-  { name: 'Batchmate 2', nickname: 'Nickname 2', enrollment: '20230710011B002', initials: 'B2', img: 'https://i.pravatar.cc/150?img=3', msgs: [] },
-  { name: 'Batchmate 3', nickname: 'Nickname 3', enrollment: '20230710011B003', initials: 'B3', img: 'https://i.pravatar.cc/150?img=4', msgs: [] },
-  { name: 'Batchmate 4', nickname: 'Nickname 4', enrollment: '20230710011B004', initials: 'B4', img: 'https://i.pravatar.cc/150?img=5', msgs: [] },
-  { name: 'Batchmate 5', nickname: 'Nickname 5', enrollment: '20230710011B005', initials: 'B5', img: 'https://i.pravatar.cc/150?img=6', msgs: [] },
-  { name: 'Batchmate 6', nickname: 'Nickname 6', enrollment: '20230710011B006', initials: 'B6', img: 'https://i.pravatar.cc/150?img=7', msgs: [] },
-  { name: 'Batchmate 7', nickname: 'Nickname 7', enrollment: '20230710011B007', initials: 'B7', img: 'https://i.pravatar.cc/150?img=8', msgs: [] },
-  { name: 'Batchmate 8', nickname: 'Nickname 8', enrollment: '20230710011B008', initials: 'B8', img: 'https://i.pravatar.cc/150?img=9', msgs: [] },
-  { name: 'Batchmate 9', nickname: 'Nickname 9', enrollment: '20230710011B009', initials: 'B9', img: 'https://i.pravatar.cc/150?img=10', msgs: [] },
-  { name: 'Batchmate 10', nickname: 'Nickname 10', enrollment: '20230710011B010', initials: 'B10', img: 'https://i.pravatar.cc/150?img=11', msgs: [] },
-  { name: 'Batchmate 11', nickname: 'Nickname 11', enrollment: '20230710011B011', initials: 'B11', img: 'https://i.pravatar.cc/150?img=12', msgs: [] },
-  { name: 'Batchmate 12', nickname: 'Nickname 12', enrollment: '20230710011B012', initials: 'B12', img: 'https://i.pravatar.cc/150?img=13', msgs: [] },
-  { name: 'Batchmate 13', nickname: 'Nickname 13', enrollment: '20230710011B013', initials: 'B13', img: 'https://i.pravatar.cc/150?img=14', msgs: [] },
-  { name: 'Batchmate 14', nickname: 'Nickname 14', enrollment: '20230710011B014', initials: 'B14', img: 'https://i.pravatar.cc/150?img=15', msgs: [] },
-  { name: 'Batchmate 15', nickname: 'Nickname 15', enrollment: '20230710011B015', initials: 'B15', img: 'https://i.pravatar.cc/150?img=16', msgs: [] },
-  { name: 'Batchmate 16', nickname: 'Nickname 16', enrollment: '20230710011B016', initials: 'B16', img: 'https://i.pravatar.cc/150?img=17', msgs: [] },
-  { name: 'Batchmate 17', nickname: 'Nickname 17', enrollment: '20230710011B017', initials: 'B17', img: 'https://i.pravatar.cc/150?img=18', msgs: [] },
-  { name: 'Batchmate 18', nickname: 'Nickname 18', enrollment: '20230710011B018', initials: 'B18', img: 'https://i.pravatar.cc/150?img=19', msgs: [] },
-  { name: 'Batchmate 19', nickname: 'Nickname 19', enrollment: '20230710011B019', initials: 'B19', img: 'https://i.pravatar.cc/150?img=20', msgs: [] },
-  { name: 'Batchmate 20', nickname: 'Nickname 20', enrollment: '20230710011B020', initials: 'B20', img: 'https://i.pravatar.cc/150?img=21', msgs: [] },
-  { name: 'Batchmate 21', nickname: 'Nickname 21', enrollment: '20230710011B021', initials: 'B21', img: 'https://i.pravatar.cc/150?img=22', msgs: [] },
-  { name: 'Batchmate 22', nickname: 'Nickname 22', enrollment: '20230710011B022', initials: 'B22', img: 'https://i.pravatar.cc/150?img=23', msgs: [] },
-  { name: 'Batchmate 23', nickname: 'Nickname 23', enrollment: '20230710011B023', initials: 'B23', img: 'https://i.pravatar.cc/150?img=24', msgs: [] },
-  { name: 'Batchmate 24', nickname: 'Nickname 24', enrollment: '20230710011B024', initials: 'B24', img: 'https://i.pravatar.cc/150?img=25', msgs: [] },
-  { name: 'Batchmate 25', nickname: 'Nickname 25', enrollment: '20230710011B025', initials: 'B25', img: 'https://i.pravatar.cc/150?img=26', msgs: [] },
-  { name: 'Batchmate 26', nickname: 'Nickname 26', enrollment: '20230710011B026', initials: 'B26', img: 'https://i.pravatar.cc/150?img=27', msgs: [] },
-  { name: 'Batchmate 27', nickname: 'Nickname 27', enrollment: '20230710011B027', initials: 'B27', img: 'https://i.pravatar.cc/150?img=28', msgs: [] },
-  { name: 'Batchmate 28', nickname: 'Nickname 28', enrollment: '20230710011B028', initials: 'B28', img: 'https://i.pravatar.cc/150?img=29', msgs: [] },
-  { name: 'Batchmate 29', nickname: 'Nickname 29', enrollment: '20230710011B029', initials: 'B29', img: 'https://i.pravatar.cc/150?img=30', msgs: [] },
-  { name: 'Batchmate 30', nickname: 'Nickname 30', enrollment: '20230710011B030', initials: 'B30', img: 'https://i.pravatar.cc/150?img=31', msgs: [] },
-  { name: 'Batchmate 31', nickname: 'Nickname 31', enrollment: '20230710011B031', initials: 'B31', img: 'https://i.pravatar.cc/150?img=32', msgs: [] },
-  { name: 'Batchmate 32', nickname: 'Nickname 32', enrollment: '20230710011B032', initials: 'B32', img: 'https://i.pravatar.cc/150?img=33', msgs: [] },
-  { name: 'Batchmate 33', nickname: 'Nickname 33', enrollment: '20230710011B033', initials: 'B33', img: 'https://i.pravatar.cc/150?img=34', msgs: [] },
-  { name: 'Batchmate 34', nickname: 'Nickname 34', enrollment: '20230710011B034', initials: 'B34', img: 'https://i.pravatar.cc/150?img=35', msgs: [] },
-  { name: 'Batchmate 35', nickname: 'Nickname 35', enrollment: '20230710011B035', initials: 'B35', img: 'https://i.pravatar.cc/150?img=36', msgs: [] },
-  { name: 'Batchmate 36', nickname: 'Nickname 36', enrollment: '20230710011B036', initials: 'B36', img: 'https://i.pravatar.cc/150?img=37', msgs: [] },
-  { name: 'Batchmate 37', nickname: 'Nickname 37', enrollment: '20230710011B037', initials: 'B37', img: 'https://i.pravatar.cc/150?img=38', msgs: [] },
-  { name: 'Batchmate 38', nickname: 'Nickname 38', enrollment: '20230710011B038', initials: 'B38', img: 'https://i.pravatar.cc/150?img=39', msgs: [] },
-  { name: 'Batchmate 39', nickname: 'Nickname 39', enrollment: '20230710011B039', initials: 'B39', img: 'https://i.pravatar.cc/150?img=40', msgs: [] },
-  { name: 'Batchmate 40', nickname: 'Nickname 40', enrollment: '20230710011B040', initials: 'B40', img: 'https://i.pravatar.cc/150?img=41', msgs: [] },
-  { name: 'Batchmate 41', nickname: 'Nickname 41', enrollment: '20230710011B041', initials: 'B41', img: 'https://i.pravatar.cc/150?img=42', msgs: [] },
-  { name: 'Batchmate 42', nickname: 'Nickname 42', enrollment: '20230710011B042', initials: 'B42', img: 'https://i.pravatar.cc/150?img=43', msgs: [] },
-  { name: 'Batchmate 43', nickname: 'Nickname 43', enrollment: '20230710011B043', initials: 'B43', img: 'https://i.pravatar.cc/150?img=44', msgs: [] },
-  { name: 'Batchmate 44', nickname: 'Nickname 44', enrollment: '20230710011B044', initials: 'B44', img: 'https://i.pravatar.cc/150?img=45', msgs: [] },
-  { name: 'Batchmate 45', nickname: 'Nickname 45', enrollment: '20230710011B045', initials: 'B45', img: 'https://i.pravatar.cc/150?img=46', msgs: [] },
-  { name: 'Batchmate 46', nickname: 'Nickname 46', enrollment: '20230710011B046', initials: 'B46', img: 'https://i.pravatar.cc/150?img=47', msgs: [] },
-  { name: 'Batchmate 47', nickname: 'Nickname 47', enrollment: '20230710011B047', initials: 'B47', img: 'https://i.pravatar.cc/150?img=48', msgs: [] },
-  { name: 'Batchmate 48', nickname: 'Nickname 48', enrollment: '20230710011B048', initials: 'B48', img: 'https://i.pravatar.cc/150?img=49', msgs: [] },
-  { name: 'Batchmate 49', nickname: 'Nickname 49', enrollment: '20230710011B049', initials: 'B49', img: 'https://i.pravatar.cc/150?img=50', msgs: [] },
-  { name: 'Batchmate 50', nickname: 'Nickname 50', enrollment: '20230710011B050', initials: 'B50', img: 'https://i.pravatar.cc/150?img=51', msgs: [] },
-  { name: 'Batchmate 51', nickname: 'Nickname 51', enrollment: '20230710011B051', initials: 'B51', img: 'https://i.pravatar.cc/150?img=52', msgs: [] },
-  { name: 'Batchmate 52', nickname: 'Nickname 52', enrollment: '20230710011B052', initials: 'B52', img: 'https://i.pravatar.cc/150?img=53', msgs: [] },
-  { name: 'Batchmate 53', nickname: 'Nickname 53', enrollment: '20230710011B053', initials: 'B53', img: 'https://i.pravatar.cc/150?img=54', msgs: [] },
-  { name: 'Batchmate 54', nickname: 'Nickname 54', enrollment: '20230710011B054', initials: 'B54', img: 'https://i.pravatar.cc/150?img=55', msgs: [] },
-  { name: 'Batchmate 55', nickname: 'Nickname 55', enrollment: '20230710011B055', initials: 'B55', img: 'https://i.pravatar.cc/150?img=56', msgs: [] },
-  { name: 'Batchmate 56', nickname: 'Nickname 56', enrollment: '20230710011B056', initials: 'B56', img: 'https://i.pravatar.cc/150?img=57', msgs: [] },
-  { name: 'Batchmate 57', nickname: 'Nickname 57', enrollment: '20230710011B057', initials: 'B57', img: 'https://i.pravatar.cc/150?img=58', msgs: [] },
-  { name: 'Batchmate 58', nickname: 'Nickname 58', enrollment: '20230710011B058', initials: 'B58', img: 'https://i.pravatar.cc/150?img=59', msgs: [] },
-  { name: 'Batchmate 59', nickname: 'Nickname 59', enrollment: '20230710011B059', initials: 'B59', img: 'https://i.pravatar.cc/150?img=60', msgs: [] },
-  { name: 'Batchmate 60', nickname: 'Nickname 60', enrollment: '20230710011B060', initials: 'B60', img: 'https://i.pravatar.cc/150?img=61', msgs: [] },
-  { name: 'Batchmate 61', nickname: 'Nickname 61', enrollment: '20230710011B061', initials: 'B61', img: 'https://i.pravatar.cc/150?img=62', msgs: [] },
-  { name: 'Batchmate 62', nickname: 'Nickname 62', enrollment: '20230710011B062', initials: 'B62', img: 'https://i.pravatar.cc/150?img=63', msgs: [] },
-  { name: 'Batchmate 63', nickname: 'Nickname 63', enrollment: '20230710011B063', initials: 'B63', img: 'https://i.pravatar.cc/150?img=64', msgs: [] },
-  { name: 'Batchmate 64', nickname: 'Nickname 64', enrollment: '20230710011B064', initials: 'B64', img: 'https://i.pravatar.cc/150?img=65', msgs: [] },
-  { name: 'Batchmate 65', nickname: 'Nickname 65', enrollment: '20230710011B065', initials: 'B65', img: 'https://i.pravatar.cc/150?img=66', msgs: [] },
-  { name: 'Batchmate 66', nickname: 'Nickname 66', enrollment: '20230710011B066', initials: 'B66', img: 'https://i.pravatar.cc/150?img=67', msgs: [] },
-  { name: 'Batchmate 67', nickname: 'Nickname 67', enrollment: '20230710011B067', initials: 'B67', img: 'https://i.pravatar.cc/150?img=68', msgs: [] },
-  { name: 'Batchmate 68', nickname: 'Nickname 68', enrollment: '20230710011B068', initials: 'B68', img: 'https://i.pravatar.cc/150?img=69', msgs: [] },
-  { name: 'Batchmate 69', nickname: 'Nickname 69', enrollment: '20230710011B069', initials: 'B69', img: 'https://i.pravatar.cc/150?img=70', msgs: [] },
-  { name: 'Batchmate 70', nickname: 'Nickname 70', enrollment: '20230710011B070', initials: 'B70', img: 'https://i.pravatar.cc/150?img=1', msgs: [] },
-  { name: 'Batchmate 71', nickname: 'Nickname 71', enrollment: '20230710011B071', initials: 'B71', img: 'https://i.pravatar.cc/150?img=2', msgs: [] },
-  { name: 'Batchmate 72', nickname: 'Nickname 72', enrollment: '20230710011B072', initials: 'B72', img: 'https://i.pravatar.cc/150?img=3', msgs: [] },
-  { name: 'Batchmate 73', nickname: 'Nickname 73', enrollment: '20230710011B073', initials: 'B73', img: 'https://i.pravatar.cc/150?img=4', msgs: [] },
-  { name: 'Batchmate 74', nickname: 'Nickname 74', enrollment: '20230710011B074', initials: 'B74', img: 'https://i.pravatar.cc/150?img=5', msgs: [] },
-  { name: 'Batchmate 75', nickname: 'Nickname 75', enrollment: '20230710011B075', initials: 'B75', img: 'https://i.pravatar.cc/150?img=6', msgs: [] },
-  { name: 'Batchmate 76', nickname: 'Nickname 76', enrollment: '20230710011B076', initials: 'B76', img: 'https://i.pravatar.cc/150?img=7', msgs: [] },
-  { name: 'Batchmate 77', nickname: 'Nickname 77', enrollment: '20230710011B077', initials: 'B77', img: 'https://i.pravatar.cc/150?img=8', msgs: [] },
-  { name: 'Batchmate 78', nickname: 'Nickname 78', enrollment: '20230710011B078', initials: 'B78', img: 'https://i.pravatar.cc/150?img=9', msgs: [] },
-  { name: 'Batchmate 79', nickname: 'Nickname 79', enrollment: '20230710011B079', initials: 'B79', img: 'https://i.pravatar.cc/150?img=10', msgs: [] },
-  { name: 'Batchmate 80', nickname: 'Nickname 80', enrollment: '20230710011B080', initials: 'B80', img: 'https://i.pravatar.cc/150?img=11', msgs: [] },
-  { name: 'Batchmate 81', nickname: 'Nickname 81', enrollment: '20230710011B081', initials: 'B81', img: 'https://i.pravatar.cc/150?img=12', msgs: [] },
-  { name: 'Batchmate 82', nickname: 'Nickname 82', enrollment: '20230710011B082', initials: 'B82', img: 'https://i.pravatar.cc/150?img=13', msgs: [] },
-  { name: 'Batchmate 83', nickname: 'Nickname 83', enrollment: '20230710011B083', initials: 'B83', img: 'https://i.pravatar.cc/150?img=14', msgs: [] },
-  { name: 'Batchmate 84', nickname: 'Nickname 84', enrollment: '20230710011B084', initials: 'B84', img: 'https://i.pravatar.cc/150?img=15', msgs: [] },
-  { name: 'Batchmate 85', nickname: 'Nickname 85', enrollment: '20230710011B085', initials: 'B85', img: 'https://i.pravatar.cc/150?img=16', msgs: [] },
-  { name: 'Batchmate 86', nickname: 'Nickname 86', enrollment: '20230710011B086', initials: 'B86', img: 'https://i.pravatar.cc/150?img=17', msgs: [] },
-  { name: 'Batchmate 87', nickname: 'Nickname 87', enrollment: '20230710011B087', initials: 'B87', img: 'https://i.pravatar.cc/150?img=18', msgs: [] },
-  { name: 'Batchmate 88', nickname: 'Nickname 88', enrollment: '20230710011B088', initials: 'B88', img: 'https://i.pravatar.cc/150?img=19', msgs: [] },
-  { name: 'Batchmate 89', nickname: 'Nickname 89', enrollment: '20230710011B089', initials: 'B89', img: 'https://i.pravatar.cc/150?img=20', msgs: [] },
-  { name: 'Batchmate 90', nickname: 'Nickname 90', enrollment: '20230710011B090', initials: 'B90', img: 'https://i.pravatar.cc/150?img=21', msgs: [] },
-  { name: 'Batchmate 91', nickname: 'Nickname 91', enrollment: '20230710011B091', initials: 'B91', img: 'https://i.pravatar.cc/150?img=22', msgs: [] },
-  { name: 'Batchmate 92', nickname: 'Nickname 92', enrollment: '20230710011B092', initials: 'B92', img: 'https://i.pravatar.cc/150?img=23', msgs: [] },
-  { name: 'Batchmate 93', nickname: 'Nickname 93', enrollment: '20230710011B093', initials: 'B93', img: 'https://i.pravatar.cc/150?img=24', msgs: [] },
-  { name: 'Batchmate 94', nickname: 'Nickname 94', enrollment: '20230710011B094', initials: 'B94', img: 'https://i.pravatar.cc/150?img=25', msgs: [] },
-  { name: 'Batchmate 95', nickname: 'Nickname 95', enrollment: '20230710011B095', initials: 'B95', img: 'https://i.pravatar.cc/150?img=26', msgs: [] },
-  { name: 'Batchmate 96', nickname: 'Nickname 96', enrollment: '20230710011B096', initials: 'B96', img: 'https://i.pravatar.cc/150?img=27', msgs: [] },
-  { name: 'Batchmate 97', nickname: 'Nickname 97', enrollment: '20230710011B097', initials: 'B97', img: 'https://i.pravatar.cc/150?img=28', msgs: [] },
-  { name: 'Batchmate 98', nickname: 'Nickname 98', enrollment: '20230710011B098', initials: 'B98', img: 'https://i.pravatar.cc/150?img=29', msgs: [] },
-  { name: 'Batchmate 99', nickname: 'Nickname 99', enrollment: '20230710011B099', initials: 'B99', img: 'https://i.pravatar.cc/150?img=30', msgs: [] },
-  { name: 'Batchmate 100', nickname: 'Nickname 100', enrollment: '20230710011B100', initials: 'B100', img: 'https://i.pravatar.cc/150?img=31', msgs: [] },
-  { name: 'Batchmate 101', nickname: 'Nickname 101', enrollment: '20230710011B101', initials: 'B101', img: 'https://i.pravatar.cc/150?img=32', msgs: [] },
-  { name: 'Batchmate 102', nickname: 'Nickname 102', enrollment: '20230710011B102', initials: 'B102', img: 'https://i.pravatar.cc/150?img=33', msgs: [] },
-  { name: 'Batchmate 103', nickname: 'Nickname 103', enrollment: '20230710011B103', initials: 'B103', img: 'https://i.pravatar.cc/150?img=34', msgs: [] },
-  { name: 'Batchmate 104', nickname: 'Nickname 104', enrollment: '20230710011B104', initials: 'B104', img: 'https://i.pravatar.cc/150?img=35', msgs: [] },
-  { name: 'Batchmate 105', nickname: 'Nickname 105', enrollment: '20230710011B105', initials: 'B105', img: 'https://i.pravatar.cc/150?img=36', msgs: [] },
-  { name: 'Batchmate 106', nickname: 'Nickname 106', enrollment: '20230710011B106', initials: 'B106', img: 'https://i.pravatar.cc/150?img=37', msgs: [] },
-  { name: 'Batchmate 107', nickname: 'Nickname 107', enrollment: '20230710011B107', initials: 'B107', img: 'https://i.pravatar.cc/150?img=38', msgs: [] },
-  { name: 'Batchmate 108', nickname: 'Nickname 108', enrollment: '20230710011B108', initials: 'B108', img: 'https://i.pravatar.cc/150?img=39', msgs: [] },
-  { name: 'Batchmate 109', nickname: 'Nickname 109', enrollment: '20230710011B109', initials: 'B109', img: 'https://i.pravatar.cc/150?img=40', msgs: [] },
-  { name: 'Batchmate 110', nickname: 'Nickname 110', enrollment: '20230710011B110', initials: 'B110', img: 'https://i.pravatar.cc/150?img=41', msgs: [] },
-  { name: 'Batchmate 111', nickname: 'Nickname 111', enrollment: '20230710011B111', initials: 'B111', img: 'https://i.pravatar.cc/150?img=42', msgs: [] },
-  { name: 'Batchmate 112', nickname: 'Nickname 112', enrollment: '20230710011B112', initials: 'B112', img: 'https://i.pravatar.cc/150?img=43', msgs: [] },
-  { name: 'Batchmate 113', nickname: 'Nickname 113', enrollment: '20230710011B113', initials: 'B113', img: 'https://i.pravatar.cc/150?img=44', msgs: [] },
-  { name: 'Batchmate 114', nickname: 'Nickname 114', enrollment: '20230710011B114', initials: 'B114', img: 'https://i.pravatar.cc/150?img=45', msgs: [] },
-  { name: 'Batchmate 115', nickname: 'Nickname 115', enrollment: '20230710011B115', initials: 'B115', img: 'https://i.pravatar.cc/150?img=46', msgs: [] },
-  { name: 'Batchmate 116', nickname: 'Nickname 116', enrollment: '20230710011B116', initials: 'B116', img: 'https://i.pravatar.cc/150?img=47', msgs: [] },
-  { name: 'Batchmate 117', nickname: 'Nickname 117', enrollment: '20230710011B117', initials: 'B117', img: 'https://i.pravatar.cc/150?img=48', msgs: [] },
-  { name: 'Batchmate 118', nickname: 'Nickname 118', enrollment: '20230710011B118', initials: 'B118', img: 'https://i.pravatar.cc/150?img=49', msgs: [] },
-  { name: 'Batchmate 119', nickname: 'Nickname 119', enrollment: '20230710011B119', initials: 'B119', img: 'https://i.pravatar.cc/150?img=50', msgs: [] },
-  { name: 'Batchmate 120', nickname: 'Nickname 120', enrollment: '20230710011B120', initials: 'B120', img: 'https://i.pravatar.cc/150?img=51', msgs: [] },
-];
-
-let activeFilter = 'all', activeSearch = '';
-let selectedStudent = null;
-
-function filterBranch(branch, btn) {
-  activeFilter = branch;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderYearbook();
-}
-
-function toggleNicknames() {
-  const toggle = document.getElementById('nickname-toggle');
-  if (!toggle) return;
-  const isChecked = toggle.checked;
-  const grid = document.getElementById('yb-grid');
-  if (grid) {
-    if (isChecked) grid.classList.add('show-nicknames');
-    else grid.classList.remove('show-nicknames');
-  }
-  updateAdminConfig({ showNicknames: isChecked });
-}
-
-function initYearbookNicknameDefault() {
-  const toggle = document.getElementById('nickname-toggle');
-  if (!toggle) return;
-  const cfg = getAdminConfig();
-  toggle.checked = cfg.showNicknames;
-  toggleNicknames();
-}
-
-function filterYearbook() { activeSearch = document.getElementById('yb-search').value.toLowerCase(); renderYearbook(); }
-
-function renderYearbook() {
-  const grid = document.getElementById('yb-grid');
-  if (!grid) return;
-  const filtered = students.filter(s => {
-    const branchMatch = true;
-    const searchMatch = !activeSearch || s.name.toLowerCase().includes(activeSearch);
-    return branchMatch && searchMatch;
-  });
-  grid.innerHTML = filtered.map((s, i) => `
-    <div class="yb-card" onclick="openYBModal(${students.indexOf(s)})" style="animation-delay:${(i % 15) * 0.05}s">
-      <div class="yb-avatar"><img src="${s.img}" alt="${s.name}"></div>
-      <div class="yb-info">
-        <p class="yb-name">${s.name}</p>
-        <div class="nickname-text">${s.nickname}</div>
-        <p class="yb-roll" style="margin-top:0.2rem;">${s.enrollment}</p>
-      </div>
-    </div>
-  `).join('');
-}
-renderYearbook();
-
-function openYBModal(i) {
-  selectedStudent = i;
-  const s = students[i];
-  document.getElementById('modal-name').textContent = s.name;
-  document.getElementById('modal-branch').textContent = `${s.enrollment}`;
-  document.getElementById('modal-messages').innerHTML = s.msgs.length ? s.msgs.map(m => `<p style="margin-bottom:0.5rem;font-style:italic;">"${m}"</p>`).join('') : '<p style="color:var(--muted);">Be the first to leave a message!</p>';
-  document.getElementById('modal-input').value = '';
-  document.getElementById('yb-modal').classList.add('open');
-}
-function closeYBModal() { document.getElementById('yb-modal').classList.remove('open'); }
-
-function signYearbook() {
-  const msg = document.getElementById('modal-input').value.trim();
-  if (!msg) return;
-  students[selectedStudent].msgs.push(msg + ' — Anonymous');
-  document.getElementById('modal-messages').innerHTML = students[selectedStudent].msgs.map(m => `<p style="margin-bottom:0.5rem;font-style:italic;">"${m}"</p>`).join('');
-  document.getElementById('modal-input').value = '';
-}
-
-// ══ ARCHIVE ══
-const archiveData = [
-  { label: 'Opening Day 2022', cls: 'arch-g1' }, { label: 'Lab Partners', cls: 'arch-g2' }, { label: 'First Fest', cls: 'arch-g3' },
-  { label: 'Night Study Session', cls: 'arch-g4' }, { label: 'Farewell Juniors', cls: 'arch-g1' }, { label: 'Hackathon Win', cls: 'arch-g2' },
-  { label: 'Fiesta \'23', cls: 'arch-g3' }, { label: 'Industrial Visit', cls: 'arch-g4' }, { label: 'Project Demo Day', cls: 'arch-g1' },
-  { label: 'Friendship Day', cls: 'arch-g2' }, { label: 'Fiesta \'25', cls: 'arch-g3' }, { label: 'Farewell 2026', cls: 'arch-g4' },
-];
 const archiveGrid = document.getElementById('archive-grid');
 if (archiveGrid) {
-  archiveGrid.innerHTML = archiveData.map(a => `
-  <div class="archive-item">
-    <div class="arch-img ${a.cls}">
-      <div class="arch-overlay"></div>
-      <div class="arch-placeholder">✦</div>
-      <p class="arch-label">${a.label}</p>
-    </div>
-  </div>
-`).join('');
+  const VAULT_MANIFEST_URL = 'media/vault/manifest.json';
+  const VAULT_MEDIA_ROOT = 'media/vault/';
+  const lightbox = document.createElement('div');
+  lightbox.className = 'vault-lightbox';
+  lightbox.setAttribute('aria-hidden', 'true');
+  lightbox.innerHTML = `
+    <button type="button" class="vault-lightbox-close" aria-label="Close media view">Close</button>
+    <div class="vault-lightbox-content"></div>
+  `;
+  document.body.appendChild(lightbox);
+
+  const lightboxContent = lightbox.querySelector('.vault-lightbox-content');
+  const lightboxClose = lightbox.querySelector('.vault-lightbox-close');
+
+  const closeVaultLightbox = () => {
+    const activeVideo = lightboxContent.querySelector('video');
+    if (activeVideo) activeVideo.pause();
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    lightboxContent.innerHTML = '';
+  };
+
+  const openVaultLightbox = (src, video) => {
+    lightboxContent.innerHTML = '';
+    const media = document.createElement(video ? 'video' : 'img');
+    media.src = src;
+    media.className = 'vault-lightbox-media';
+    media.alt = '';
+
+    if (video) {
+      media.controls = true;
+      media.playsInline = true;
+      media.preload = 'metadata';
+      media.autoplay = false;
+      media.muted = false;
+      media.loop = false;
+    }
+
+    lightboxContent.appendChild(media);
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+  };
+
+  lightboxClose.addEventListener('click', closeVaultLightbox);
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox) closeVaultLightbox();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && lightbox.classList.contains('open')) {
+      closeVaultLightbox();
+    }
+  });
+
+  const isVideoFile = (src) => /\.(mp4|mov|webm|m4v|ogv|ogg)$/i.test(src);
+
+  const resolveVaultSrc = (entry) => {
+    if (!entry) return '';
+    if (typeof entry === 'string') {
+      return entry.startsWith(VAULT_MEDIA_ROOT) ? entry : `${VAULT_MEDIA_ROOT}${entry}`;
+    }
+    if (typeof entry.src === 'string') {
+      return entry.src.startsWith(VAULT_MEDIA_ROOT) ? entry.src : `${VAULT_MEDIA_ROOT}${entry.src}`;
+    }
+    return '';
+  };
+
+  const getOrientation = (width, height) => {
+    if (!width || !height) return 'square';
+    const ratio = width / height;
+    if (ratio > 1.12) return 'landscape';
+    if (ratio < 0.89) return 'portrait';
+    return 'square';
+  };
+
+  const readMediaDimensions = (src, video) => new Promise((resolve) => {
+    if (video) {
+      const probe = document.createElement('video');
+      probe.preload = 'metadata';
+      probe.muted = true;
+      probe.playsInline = true;
+      probe.addEventListener('loadedmetadata', () => {
+        resolve({ width: probe.videoWidth, height: probe.videoHeight });
+        probe.remove();
+      }, { once: true });
+      probe.addEventListener('error', () => resolve({ width: 1, height: 1 }), { once: true });
+      probe.src = src;
+      return;
+    }
+
+    const probe = new Image();
+    probe.addEventListener('load', () => resolve({ width: probe.naturalWidth, height: probe.naturalHeight }), { once: true });
+    probe.addEventListener('error', () => resolve({ width: 1, height: 1 }), { once: true });
+    probe.src = src;
+  });
+
+  const createVaultCard = async (entry, index) => {
+    const src = resolveVaultSrc(entry);
+    if (!src) return null;
+
+    const video = isVideoFile(src);
+    const { width, height } = await readMediaDimensions(src, video);
+    const orientation = getOrientation(width, height);
+
+    const card = document.createElement('article');
+    card.className = `archive-item vault-item vault-${orientation}`;
+    card.style.animationDelay = `${(index % 12) * 0.05}s`;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Open media');
+
+    const mediaFrame = document.createElement('div');
+    mediaFrame.className = 'vault-frame';
+
+    if (video) {
+      const videoPlaceholder = document.createElement('div');
+      videoPlaceholder.className = 'vault-video-placeholder';
+      videoPlaceholder.innerHTML = `
+        <span class="vault-video-pill">Video</span>
+        <span class="vault-video-icon">▶</span>
+      `;
+      mediaFrame.appendChild(videoPlaceholder);
+    } else {
+      const media = document.createElement('img');
+      media.src = src;
+      media.loading = index < 8 ? 'eager' : 'lazy';
+      media.decoding = 'async';
+      media.alt = '';
+      mediaFrame.appendChild(media);
+    }
+
+    card.addEventListener('click', () => openVaultLightbox(src, video));
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openVaultLightbox(src, video);
+      }
+    });
+
+    card.appendChild(mediaFrame);
+    return card;
+  };
+
+  (async () => {
+    try {
+      const response = await fetch(VAULT_MANIFEST_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Manifest not found');
+
+      const entries = await response.json();
+      const items = Array.isArray(entries)
+        ? entries
+        : Array.isArray(entries?.items)
+          ? entries.items
+          : [];
+
+      if (!items.length) {
+        archiveGrid.innerHTML = '<p class="archive-empty">Add media files to media/vault and list them in manifest.json.</p>';
+        return;
+      }
+
+      archiveGrid.innerHTML = '';
+      const cards = await Promise.all(items.map((entry, index) => createVaultCard(entry, index)));
+      cards.filter(Boolean).forEach(card => archiveGrid.appendChild(card));
+    } catch {
+      archiveGrid.innerHTML = '<p class="archive-empty">Add media files to media/vault and list them in manifest.json.</p>';
+    }
+  })();
 }
 
 // ══ MESSAGE WALL ══
 const WALL_MESSAGES_KEY = 'batchWallMessages';
+const WALL_USER_KEY = 'batchWallUserId';
 
 const defaultWallMessages = [
-  { text: '"Four years of fees for a full horror experience.... 😂"', author: 'Anonymous' },
   { text: '"Atharv... I know a lot of girls are probably already in line to propose to you 😊✨ Competition kaafi tough hai, I won\'t lie 😅 But idk what everyone thinks 🤷 Mujhe bas itna lagta hai... we should start something — maybe small, maybe slow, but definitely a little fun ❤️"', author: 'Anonymous' },
   { text: '"Atharv, I really like you. You\'re so dedicated in the gym, yet such a pookie with me — it just makes you special. And honestly, your name Atharv Rao Rege sounds perfect... especially your surname \'Rege\', I like it very much.❤️🌟"', author: 'Anonymous' },
   { text: '"I am gonna miss my nallee Dayzz🤍"', author: 'Anonymous' },
@@ -438,6 +394,70 @@ function getWallMessages() {
   return readStoredJson(WALL_MESSAGES_KEY, defaultWallMessages);
 }
 
+function getWallUserId() {
+  let userId = localStorage.getItem(WALL_USER_KEY);
+  if (userId) return userId;
+
+  userId = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    localStorage.setItem(WALL_USER_KEY, userId);
+  } catch {
+    // Ignore storage failures and keep runtime ID.
+  }
+  return userId;
+}
+
+function createWallMessageId() {
+  return `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function normalizeWallMessages(rawMessages) {
+  if (!Array.isArray(rawMessages)) return [];
+
+  return rawMessages
+    .filter((m) => m && typeof m.text === 'string')
+    .map((m, idx) => ({
+      id: typeof m.id === 'string' ? m.id : `legacy_${idx}_${Date.now().toString(36)}`,
+      text: m.text,
+      author: typeof m.author === 'string' && m.author.trim() ? m.author : 'Anonymous',
+      ownerId: typeof m.ownerId === 'string' ? m.ownerId : null
+    }));
+}
+
+function buildDefaultWallMessages() {
+  return defaultWallMessages.map((m, idx) => ({
+    id: `default_${idx}`,
+    text: m.text,
+    author: typeof m.author === 'string' && m.author.trim() ? m.author : 'Anonymous',
+    ownerId: null,
+    createdAtMs: 0
+  }));
+}
+
+function messageIdentity(m) {
+  return `${String(m.text || '').trim()}__${String(m.author || '').trim()}`;
+}
+
+function mergeWithDefaultWallMessages(messages) {
+  const normalized = normalizeWallMessages(messages).map((m) => ({
+    ...m,
+    createdAtMs: typeof m.createdAtMs === 'number' ? m.createdAtMs : 0
+  }));
+
+  const defaults = buildDefaultWallMessages();
+  const seen = new Set(normalized.map(messageIdentity));
+
+  defaults.forEach((d) => {
+    const key = messageIdentity(d);
+    if (!seen.has(key)) {
+      normalized.push(d);
+      seen.add(key);
+    }
+  });
+
+  return normalized;
+}
+
 function saveWallMessages(msgs) {
   try {
     localStorage.setItem(WALL_MESSAGES_KEY, JSON.stringify(msgs));
@@ -446,48 +466,172 @@ function saveWallMessages(msgs) {
   }
 }
 
-let wallMessages = getWallMessages();
+const currentWallUserId = getWallUserId();
+let wallMessages = mergeWithDefaultWallMessages(getWallMessages());
+saveWallMessages(wallMessages);
+
+let wallCollection = null;
+let wallUsesCloud = false;
+
+function getWallSortTime(message) {
+  if (typeof message.createdAtMs === 'number' && Number.isFinite(message.createdAtMs)) {
+    return message.createdAtMs;
+  }
+
+  const ts = message.createdAt;
+  if (ts && typeof ts.toMillis === 'function') {
+    return ts.toMillis();
+  }
+
+  if (ts && typeof ts.seconds === 'number') {
+    return ts.seconds * 1000;
+  }
+
+  return 0;
+}
+
+function escapeHtmlForWall(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function renderWall(msgs) {
   const grid = document.getElementById('wall-grid');
   if (!grid) return;
-  grid.innerHTML = msgs.map(m => `
+  grid.innerHTML = msgs.map(m => {
+    const canDelete = m.ownerId === currentWallUserId;
+    const safeText = escapeHtmlForWall(m.text || '');
+    const safeAuthor = escapeHtmlForWall(m.author || 'Anonymous');
+    const safeId = escapeHtmlForWall(m.id || '');
+    return `
     <div class="wall-card">
-      <p class="wall-text">${m.text}</p>
-      <p class="wall-author">— ${m.author}</p>
+      <p class="wall-text">${safeText}</p>
+      <p class="wall-author">— ${safeAuthor}</p>
+      ${canDelete
+        ? `<button onclick="deleteOwnWallMessage('${safeId}')" style="margin-top:0.7rem;padding:0.4rem 0.7rem;border-radius:999px;border:1px solid rgba(220,80,60,0.45);background:rgba(220,80,60,0.14);color:#a83232;font-size:0.66rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;">Delete</button>`
+        : ''}
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
+
+function initWallCloudSync() {
+  const hasWall = !!document.getElementById('wall-grid');
+  const hasFirebase = typeof window !== 'undefined' && window.firebase && window.BATCH_FIREBASE_CONFIG;
+  if (!hasWall || !hasFirebase) return;
+
+  try {
+    const app = window.firebase.apps && window.firebase.apps.length
+      ? window.firebase.app()
+      : window.firebase.initializeApp(window.BATCH_FIREBASE_CONFIG);
+    const db = app.firestore();
+
+    wallCollection = db.collection('wallMessages');
+    wallUsesCloud = true;
+
+    wallCollection
+      .limit(250)
+      .onSnapshot((snapshot) => {
+        const incoming = snapshot.docs.map((doc) => {
+          const data = doc.data() || {};
+          return {
+            id: doc.id,
+            text: typeof data.text === 'string' ? data.text : '',
+            author: typeof data.author === 'string' && data.author.trim() ? data.author : 'Anonymous',
+            ownerId: typeof data.ownerId === 'string' ? data.ownerId : null,
+            createdAt: data.createdAt || null,
+            createdAtMs: typeof data.createdAtMs === 'number' ? data.createdAtMs : 0
+          };
+        });
+
+        incoming.sort((a, b) => getWallSortTime(b) - getWallSortTime(a));
+        wallMessages = mergeWithDefaultWallMessages(incoming).map((msg, idx) => ({
+          ...msg,
+          createdAt: incoming[idx]?.createdAt || msg.createdAt || null,
+          createdAtMs: incoming[idx]?.createdAtMs || msg.createdAtMs || 0
+        }));
+        renderWall(wallMessages);
+      }, () => {
+        wallUsesCloud = false;
+        renderWall(wallMessages);
+      });
+  } catch {
+    wallUsesCloud = false;
+  }
+}
+
 renderWall(wallMessages);
+initWallCloudSync();
 
 function openMsgModal() { document.getElementById('msg-modal').classList.add('open'); }
 function closeMsgModal() { document.getElementById('msg-modal').classList.remove('open'); }
-function postMessage() {
+async function postMessage() {
   const text = document.getElementById('msg-input').value.trim();
   const author = document.getElementById('msg-author').value.trim() || 'Anonymous';
   if (!text) return;
-  wallMessages.unshift({ text: `"${text}"`, author });
-  renderWall(wallMessages);
-  saveWallMessages(wallMessages);
+
+  const nextMessage = {
+    id: createWallMessageId(),
+    text: text.substring(0, 500),
+    author: author.substring(0, 100),
+    ownerId: currentWallUserId,
+    createdAtMs: Date.now()
+  };
+
+  if (wallUsesCloud && wallCollection) {
+    try {
+      await wallCollection.add({
+        text: nextMessage.text,
+        author: nextMessage.author,
+        ownerId: nextMessage.ownerId,
+        createdAtMs: nextMessage.createdAtMs,
+        createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch {
+      wallMessages.unshift(nextMessage);
+      wallMessages = mergeWithDefaultWallMessages(wallMessages);
+      renderWall(wallMessages);
+      saveWallMessages(wallMessages);
+    }
+  } else {
+    wallMessages.unshift(nextMessage);
+    wallMessages = mergeWithDefaultWallMessages(wallMessages);
+    renderWall(wallMessages);
+    saveWallMessages(wallMessages);
+  }
+
   closeMsgModal();
   document.getElementById('msg-input').value = '';
   document.getElementById('msg-author').value = '';
   document.getElementById('wall').scrollIntoView({ behavior: 'smooth' });
 }
 
-function deleteWallMessage(index) {
+async function deleteOwnWallMessage(messageId) {
+  if (wallUsesCloud && wallCollection) {
+    const msg = wallMessages.find((m) => m.id === messageId);
+    if (!msg || msg.ownerId !== currentWallUserId) return;
+
+    try {
+      await wallCollection.doc(messageId).delete();
+      return;
+    } catch {
+      // Fall back to local state below.
+    }
+  }
+
+  const index = wallMessages.findIndex(
+    (m) => m.id === messageId && m.ownerId === currentWallUserId
+  );
+  if (index < 0) return;
   wallMessages.splice(index, 1);
+  wallMessages = mergeWithDefaultWallMessages(wallMessages);
   saveWallMessages(wallMessages);
   renderWall(wallMessages);
 }
-
-// ══ FILTER BTN for archive ══
-document.querySelectorAll('#archive ~ * .filter-btn, #archive .filter-btn').forEach(btn => {
-  btn.addEventListener('click', function () {
-    this.closest('.filter-bar').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    this.classList.add('active');
-  });
-});
 
 // ══ VIDEO HIGHLIGHT ══
 function togglePlayPause() {
@@ -713,5 +857,4 @@ function initCoverFlow() {
 applyCoverFlowMediaOverrides();
 initCoverFlow();
 initCoverFlowToggle();
-initYearbookNicknameDefault();
 initFarewellFloats();

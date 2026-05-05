@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch 2023-26 - Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    #admin-panel {
+      padding: 10rem 2rem 4rem;
+      min-height: 100vh;
+    }
+
+    .admin-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .admin-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .admin-title {
+      font-family: 'Bodoni Moda', serif;
+      color: var(--white);
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.9rem;
+    }
+
+    .admin-btn {
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cream2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 0.55rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .admin-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold2);
+      transform: translateY(-1px);
+    }
+
+    .admin-btn.primary {
+      border-color: var(--gold);
+      color: var(--gold2);
+    }
+
+    .admin-note {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      margin-top: 0.45rem;
+    }
+
+    .admin-status {
+      color: var(--gold2);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      margin-top: 0.4rem;
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 768px) {
+      #admin-panel {
+        padding: 7rem 0.9rem 2.5rem;
+      }
+
+      .admin-wrap {
+        width: 100%;
+      }
+
+      .admin-card {
+        padding: 1rem;
+      }
+
+      .nav-links {
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .nav-badge {
+        display: none;
+      }
+
+      .section-logo {
+        width: 124px;
+        height: 124px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      #admin-panel {
+        padding-top: 6.5rem;
+      }
+
+      .section-title {
+        font-size: clamp(1.8rem, 9vw, 2.4rem);
+      }
+
+      .section-logo {
+        width: 104px;
+        height: 104px;
+      }
+
+      .admin-title {
+        font-size: 1.05rem;
+      }
+
+      .admin-note {
+        font-size: 0.74rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cursor"></div>
+  <div id="cursor-trail"></div>
+
+  <canvas id="stars"></canvas>
+
+  <div class="farewell-float-layer" aria-hidden="true">
+    <span class="farewell-float">ADMIN</span>
+    <span class="farewell-float">WALL</span>
+    <span class="farewell-float">BATCH 26</span>
+    <span class="farewell-float">MESSAGES</span>
+    <span class="farewell-float">MODERATION</span>
+  </div>
+
+  <nav id="nav">
+    <div class="nav-logo">✦ Batch '26</div>
+    <div class="nav-links">
+      <a href="../batch26_farewell.html">The Journey</a>
+      <a href="../media_vault.html">Media Vault</a>
+      <a href="../the_wall.html">The Wall</a>
+      <a href="./login.html" id="admin-logout-link" style="color: var(--gold);">Admin Logout</a>
+    </div>
+    <div class="nav-badge">Batch 2023-26</div>
+  </nav>
+
+  <section id="admin-panel">
+    <div class="admin-wrap reveal">
+      <p class="section-eyebrow">Control Center</p>
+      <h2 class="section-title">Wall Message Admin</h2>
+      <img src="../media/images/logo.png" alt="Batch 26 logo" class="section-logo reveal">
+      <p class="section-sub">Protected area. Only admins can moderate wall messages.</p>
+
+      <div class="admin-card">
+        <h3 class="admin-title">Message Wall Management</h3>
+        <p class="admin-note">View and remove messages from The Wall page.</p>
+
+        <div id="wall-messages-list"
+          style="max-height: 420px; overflow-y: auto; border: 1px solid var(--card-border); border-radius: 8px; padding: 0.8rem;"></div>
+
+        <div class="admin-actions" style="margin-top: 0.9rem;">
+          <button class="admin-btn primary" id="refresh-wall-msgs">Refresh Messages</button>
+          <button class="admin-btn" id="clear-all-wall-msgs">Clear All Messages</button>
+        </div>
+        <p class="admin-status" id="wall-status"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="footer-title">Until We Meet Again</p>
+    <p class="footer-sub">From our group Happy Birthday: Dear batchmates, this farewell is not the end. We will walk different roads, but our memories, friendship, and respect will always stay together in our hearts.</p>
+    <p class="footer-credit">Website made with love by DearFrontMan (DearAniket) and Rudra (Rudra Goshwami).</p>
+    <p class="footer-batch">Batch 2023-26 · Built with love for our farewell ✦</p>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    window.BATCH_FIREBASE_CONFIG = {
+      projectId: 'my-auth-gmexl6',
+      appId: '1:303426036508:web:b78530b3c165362a9590d9',
+      storageBucket: 'my-auth-gmexl6.appspot.com',
+      apiKey: 'AIzaSyB-t6hm-Jy8et2JhZYoZY0ZVClB7XV4YmQ',
+      authDomain: 'my-auth-gmexl6.firebaseapp.com',
+      messagingSenderId: '303426036508'
+    };
+  </script>
+  <script src="../script.js?v=20260409-adminfix1"></script>
+  <script>
+    (function () {
+      const AUTH_KEY = 'batchAdminAuth';
+      const SESSION_HOURS = 8;
+
+      function isSessionValid() {
+        try {
+          const payload = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+          if (!payload || !payload.time || !payload.ok) return false;
+          const age = Date.now() - Number(payload.time);
+          return age >= 0 && age < SESSION_HOURS * 60 * 60 * 1000;
+        } catch {
+          return false;
+        }
+      }
+
+      if (!isSessionValid()) {
+        location.replace('./login.html');
+        return;
+      }
+
+      function initWallMessagesPanel() {
+        const listEl = document.getElementById('wall-messages-list');
+        const statusEl = document.getElementById('wall-status');
+        let wallCollection = null;
+        let latestMessages = [];
+
+        try {
+          const app = window.firebase.apps && window.firebase.apps.length
+            ? window.firebase.app()
+            : window.firebase.initializeApp(window.BATCH_FIREBASE_CONFIG);
+          const db = app.firestore();
+          wallCollection = db.collection('wallMessages');
+        } catch {
+          statusEl.textContent = 'Cloud connection failed.';
+          return;
+        }
+
+        function escapeHtml(value) {
+          return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function renderWallMsgsList(msgs) {
+          if (msgs.length === 0) {
+            listEl.innerHTML = '<p style="color: var(--muted); text-align: center; padding: 1rem;">No messages yet.</p>';
+            statusEl.textContent = '';
+            return;
+          }
+
+          listEl.innerHTML = msgs.map((msg, idx) => `
+            <div style="border-bottom: 1px solid rgba(201,168,76,0.1); padding: 0.65rem 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+              <div style="flex: 1; min-width: 0;">
+                <p style="color: var(--cream); font-size: 0.8rem; word-break: break-word; margin: 0 0 0.3rem;">${escapeHtml(msg.text || '')}</p>
+                <p style="color: var(--muted); font-size: 0.7rem; margin: 0;">- ${escapeHtml(msg.author || 'Anonymous')}</p>
+              </div>
+              <button onclick="deleteWallMsg('${escapeHtml(msg.id || '')}')" style="background: rgba(220,80,60,0.2); border: 1px solid rgba(220,80,60,0.4); color: #dc503c; border-radius: 4px; padding: 0.35rem 0.5rem; font-size: 0.65rem; cursor: pointer; white-space: nowrap; flex-shrink: 0;">Delete</button>
+            </div>
+          `).join('');
+
+          statusEl.textContent = msgs.length + ' message(s) on wall.';
+        }
+
+        function toMillis(v) {
+          if (v && typeof v.toMillis === 'function') return v.toMillis();
+          if (v && typeof v.seconds === 'number') return v.seconds * 1000;
+          return 0;
+        }
+
+        window.deleteWallMsg = async function (id) {
+          if (!id || !wallCollection) return;
+          try {
+            await wallCollection.doc(id).delete();
+          } catch {
+            statusEl.textContent = 'Delete failed. Try again.';
+          }
+        };
+
+        document.getElementById('refresh-wall-msgs').addEventListener('click', () => {
+          renderWallMsgsList(latestMessages);
+          statusEl.textContent = 'Refreshed.';
+        });
+
+        document.getElementById('clear-all-wall-msgs').addEventListener('click', async () => {
+          if (confirm('Delete ALL messages from The Wall? This cannot be undone.')) {
+            try {
+              const snapshot = await wallCollection.get();
+              const docs = snapshot.docs;
+              for (const doc of docs) {
+                await wallCollection.doc(doc.id).delete();
+              }
+              statusEl.textContent = 'All messages cleared.';
+            } catch {
+              statusEl.textContent = 'Clear failed. Try again.';
+            }
+          }
+        });
+
+        document.getElementById('admin-logout-link').addEventListener('click', (event) => {
+          event.preventDefault();
+          sessionStorage.removeItem(AUTH_KEY);
+          location.replace('./login.html');
+        });
+
+        wallCollection.onSnapshot((snapshot) => {
+          latestMessages = snapshot.docs
+            .map((doc) => {
+              const data = doc.data() || {};
+              return {
+                id: doc.id,
+                text: typeof data.text === 'string' ? data.text : '',
+                author: typeof data.author === 'string' ? data.author : 'Anonymous',
+                createdAtMs: typeof data.createdAtMs === 'number' ? data.createdAtMs : 0,
+                createdAt: data.createdAt || null
+              };
+            })
+            .sort((a, b) => {
+              const aTime = a.createdAtMs || toMillis(a.createdAt);
+              const bTime = b.createdAtMs || toMillis(b.createdAt);
+              return bTime - aTime;
+            });
+
+          renderWallMsgsList(latestMessages);
+        }, () => {
+          statusEl.textContent = 'Live sync unavailable.';
+        });
+      }
+
+      initWallMessagesPanel();
+    })();
+  </script>
+</body>
+
+</html>
